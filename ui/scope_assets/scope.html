@@ -1,0 +1,50 @@
+<section class="eeg-scope" aria-label="Interactive EEG viewer">
+  <div class="scope-header">
+    <div class="scope-meta">
+      <span class="source-status" data-source role="status">Offline</span>
+      <span data-metadata></span>
+      <span data-recording hidden></span>
+    </div>
+    <div class="scope-tools">
+      <div class="scope-mode" role="group" aria-label="Signal view">
+        <button type="button" data-view="raw" aria-pressed="true">Original</button>
+        <button type="button" data-view="filtered" aria-pressed="false">Filtered</button>
+        <button type="button" data-view="spectrum" aria-pressed="false">Spectrum</button>
+      </div>
+      <div class="scope-select">
+        <label>Window
+          <select data-window aria-label="Time window">
+            <option value="1">1 s</option><option value="2">2 s</option>
+            <option value="5" selected>5 s</option><option value="10">10 s</option>
+            <option value="20">20 s</option><option value="30">30 s</option>
+          </select>
+        </label>
+        <label>Scale
+          <select data-scale aria-label="Amplitude scale">
+            <option value="1">Auto</option><option value=".5">½×</option>
+            <option value="2">2×</option><option value="4">4×</option>
+          </select>
+        </label>
+        <button type="button" data-pause aria-pressed="false">Pause view</button>
+        <button type="button" data-all hidden>Show all</button>
+      </div>
+    </div>
+  </div>
+  <div class="scope-body">
+    <div class="scope-empty" data-empty>
+      <strong>Waiting for samples</strong>
+      <span>Connect a Chords LSL stream to see your channels.</span>
+    </div>
+    <div data-lanes></div>
+    <div class="scope-spectrum" data-spectrum hidden>
+      <div data-legend></div>
+      <canvas data-psd role="img" aria-label="Power spectral density by channel"></canvas>
+    </div>
+    <div class="scope-axis" data-axis></div>
+  </div>
+  <div class="scope-footer">
+    <span data-description></span>
+    <output data-cursor aria-label="Cursor measurement"></output>
+    <label data-history hidden>Review history <input type="range" data-scrub min="0" max="0" step=".01" value="0"></label>
+  </div>
+</section>

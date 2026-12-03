@@ -44,6 +44,7 @@ class BeastStreamer(BaseEEGStream):
         self.max_buffer_seconds, self.sample_timeout = float(max_buffer_seconds), float(sample_timeout)
         self.sampling_rate = 0.0
         self.channel_names, self.channel_units = (), ()
+        self.identity = None
         self._inlet = self._thread = None
         self._stop = threading.Event()
         self._condition = threading.Condition()
@@ -74,6 +75,7 @@ class BeastStreamer(BaseEEGStream):
                 raise ValueError(f"Wrong channel count: expected {self.expected_channels}, got {count}.")
             self.sampling_rate = rate
             self.channel_names, self.channel_units = self._metadata(info, count)
+            self.identity = (info.name(), info.type(), info.source_id())
         except Exception:
             inlet.close_stream()
             raise
@@ -150,6 +152,54 @@ class BeastStreamer(BaseEEGStream):
             self._accept_after = _pylsl().local_clock()
             self._buffer.clear()
             self.last_timestamps = np.array([])
+            return self._accept_after
+
+    def clock(self):
+        """The same clock used by the synchronised inlet timestamps."""
+        return _pylsl().local_clock()
+
+    def get_cued_windows(self, cue, rest_count, imagery_count, cancel_event):
+        """Return the last rest samples before the cue and first samples after it.
+
+        The caller checks continuity and archives partial windows on stream errors.
+        This method does not interpolate, filter, or consume samples past the trial.
+        """
+        if (rest_count + imagery_count) / self.sampling_rate > self.max_buffer_seconds:
+            raise ValueError("The paired trial exceeds the LSL buffer capacity.")
+        deadline = time.monotonic() + imagery_count / self.sampling_rate + self.sample_timeout
+        error = None
+        with self._condition:
+            while True:
+                entries = list(self._buffer)
+                boundary = next((i for i, (stamp, _) in enumerate(entries) if stamp >= cue), len(entries))
+                end = min(len(entries), boundary + imagery_count)
+                if end - boundary == imagery_count:
+                    break
+                if cancel_event is not None and cancel_event.is_set():
+                    error = "Stopped during capture."
+                    break
+                try:
+                    self._check_running()
+                except (OSError, RuntimeError, ValueError) as exc:
+                    error = str(exc)
+                    break
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    error = "Timed out waiting for the imagery window."
+                    break
+                self._condition.wait(timeout=min(.1, remaining))
+            rest = entries[max(0, boundary - rest_count):boundary]
+            imagery = entries[boundary:end]
+            for _ in range(end):
+                self._buffer.popleft()
+
+        def unpack(window):
+            if not window:
+                return np.empty((len(self.channel_names), 0)), np.empty(0)
+            stamps, rows = zip(*window)
+            return np.asarray(rows).T, np.asarray(stamps)
+
+        return unpack(rest), unpack(imagery), error
 
     def _consume(self, count):
         entries = [self._buffer.popleft() for _ in range(count)]

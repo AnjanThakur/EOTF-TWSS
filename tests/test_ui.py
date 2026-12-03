@@ -1,12 +1,15 @@
 """Streamlit interactions with the real model and mocked speech."""
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
+
+APP_PATH = str(Path(__file__).resolve().parents[1] / "ui" / "app.py")
 
 
 class UITests(unittest.TestCase):
     def test_research_navigation_and_heldout(self):
-        app = AppTest.from_file('../ui/app.py', default_timeout=30).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=30).run()
         self.assertTrue(any('Demonstration only — replay data may include model training data' in x.value for x in app.info))
         for page in ['Evaluation', 'Model Comparison', 'Research / About']:
             app.radio(key='navigation').set_value(page).run()
@@ -23,7 +26,7 @@ class UITests(unittest.TestCase):
         self.assertIn('S001 R08', app.session_state.controller.latest.trial.source)
 
     def test_command_flow(self):
-        app = AppTest.from_file("../ui/app.py", default_timeout=30).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=30).run()
         self.assertFalse(app.exception)
         self.assertEqual(app.slider(key="threshold").value, 0.7)
         self.assertFalse(app.checkbox(key="debug").value)
@@ -52,7 +55,7 @@ class UITests(unittest.TestCase):
         self.assertFalse(app.exception)
 
     def test_exhaustion_and_failure(self):
-        app = AppTest.from_file("../ui/app.py", default_timeout=30).run()
+        app = AppTest.from_file(APP_PATH, default_timeout=30).run()
         app.button(key="start").click().run()
         controller = app.session_state.controller
         controller.trials = iter(())

@@ -1,0 +1,91 @@
+:host { display: block; }
+.eeg-scope {
+  --ink: #e5edf6;
+  --muted: #96adbf;
+  --edge: #294354;
+  --panel: #132532;
+  --chart: #0b1b27;
+  color: var(--ink);
+  background: #101f2a;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+  color-scheme: dark;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+[hidden] { display: none !important; }
+.scope-header { border-bottom: 1px solid var(--edge); padding: 12px 14px; }
+.scope-meta, .scope-tools, .scope-mode, .scope-select, .scope-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scope-meta { margin-bottom: 11px; gap: 12px; color: var(--muted); }
+.scope-tools { justify-content: space-between; }
+.source-status, [data-recording] {
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  font-weight: 650;
+  padding: 4px 10px;
+  color: var(--ink);
+}
+.source-status[data-kind="Live"] { color: #7ae8ce; border-color: #297f72; }
+.source-status[data-kind="Demo"], .source-status[data-kind="Paused"] { color: #ffd292; border-color: #8b623f; }
+[data-recording] { color: #ffb2b2; border-color: #a64b56; }
+button, select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: var(--panel);
+  padding: 6px 9px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled), select:hover:not(:disabled) { border-color: #79c3c1; }
+button[aria-pressed="true"] { background: #164148; border-color: #55a6a2; color: #d1fffa; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #76e4d5; outline-offset: 2px; }
+button:disabled, select:disabled { color: #728899; cursor: default; }
+.scope-select label { color: var(--muted); white-space: nowrap; }
+.scope-select select { margin-left: 3px; color: var(--ink); }
+.scope-body { position: relative; background: var(--chart); }
+.scope-row { display: grid; grid-template-columns: 113px minmax(0, 1fr); border-bottom: 1px solid #223b4d; }
+.scope-row canvas { min-width: 0; width: 100%; height: 58px; display: block; cursor: crosshair; }
+.scope-row.focus canvas { height: 225px; }
+.channel {
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid #294354;
+  border-left: 3px solid var(--channel);
+  padding: 5px 9px;
+  text-align: left;
+  min-width: 0;
+  background: #12232f;
+}
+.channel strong, .channel span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channel strong { color: var(--ink); font: 650 13px ui-monospace, Consolas, monospace; }
+.channel span { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.channel[data-kind="OK"] span { color: #7ae8ce; }
+.channel[data-kind="CHECK"] span { color: #ffd292; }
+.channel[data-kind="REJECT"] span { color: #ffb2b2; }
+.scope-axis { padding: 5px 12px 5px 113px; color: var(--muted); display: flex; justify-content: space-between; }
+.scope-axis span { font: 10px ui-monospace, Consolas, monospace; }
+.scope-spectrum { padding: 8px 10px 0; }
+.scope-spectrum canvas { display: block; width: 100%; height: 310px; cursor: crosshair; }
+[data-legend] { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 6px 38px; }
+[data-legend] button { border-left: 3px solid var(--channel); padding: 4px 8px; }
+.scope-footer { min-height: 30px; padding: 8px 12px; border-top: 1px solid var(--edge); color: var(--muted); justify-content: space-between; }
+[data-cursor] { color: #d7e6f1; font-family: ui-monospace, Consolas, monospace; }
+[data-history] { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; }
+[data-history] input { flex: 1; accent-color: #7ae8ce; }
+.scope-empty { position: absolute; z-index: 1; left: 113px; right: 0; top: 0; bottom: 0; display: grid; place-content: center; gap: 6px; text-align: center; padding: 18px; pointer-events: none; }
+.scope-empty strong, .scope-empty span { background: #0b1b27eb; padding: 3px 9px; border-radius: 5px; }
+.scope-empty strong { font-size: 17px; }
+.scope-empty span { color: var(--muted); }
+@media (max-width: 650px) {
+  .scope-row { grid-template-columns: 82px minmax(0, 1fr); }
+  .scope-axis { padding-left: 82px; }
+  .scope-empty { left: 82px; }
+  .scope-meta { gap: 6px; }
+}

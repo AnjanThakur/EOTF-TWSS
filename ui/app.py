@@ -17,6 +17,7 @@ from src.realtime.dataset_stream import dataset_stream
 from src.realtime.inference import LABEL_NAMES
 from src.realtime.heldout_demo import create_heldout_replay
 from src.twss.speech import Speaker
+from ui.acquisition import PAGES as ACQUISITION_PAGES, acquisition_label, render_acquisition
 
 
 def create_controller() -> CommandController:
@@ -151,8 +152,11 @@ def main() -> None:
     st.markdown('<style>.stApp {background-color:#f5f8fb;} h1,h2,h3 {color:#173b51;} div[data-testid="stMetric"] {background:white;padding:16px;border-radius:8px;border:1px solid #dde5eb;} </style>', unsafe_allow_html=True)
     st.title('TWSS · EEG to speech')
     st.caption('Motor imagery communication · Phase 1 research MVP')
-    page = st.sidebar.radio('Navigation', ['Dashboard', 'Held-Out Demo', 'Evaluation', 'Model Comparison', 'Research / About'], key='navigation')
-    if page in ['Dashboard', 'Held-Out Demo']:
+    page = st.sidebar.radio('Navigation', ['Dashboard', *ACQUISITION_PAGES, 'Held-Out Demo', 'Evaluation', 'Model Comparison', 'Research / About'],
+                            format_func=acquisition_label, key='navigation')
+    if page in ACQUISITION_PAGES:
+        render_acquisition(page)
+    elif page in ['Dashboard', 'Held-Out Demo']:
         render_replay(page == 'Held-Out Demo')
     elif page in ['Evaluation', 'Model Comparison']:
         render_results(page == 'Model Comparison')
